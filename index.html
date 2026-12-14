@@ -1,5 +1,5 @@
 <!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><title>RELAY TRAINER SIMULATOR</title>
-<meta name="claude:search" content="A virtual industrial electronics relay trainer board. Drag pushbuttons, DPDT relays, timers, power supplies, LEDs, lamps, motors and fuses onto a panel, wire terminals freely, and watch a live electrical simulation. Includes ten sample relay activities such as latching, start/stop, interlock and sequence control. Similar to a circuit simulator or ladder logic lab bench.">
+<meta name="claude:search" content="A virtual industrial electronics relay trainer board. Drag pushbuttons, DPDT relays, timers, power supplies, LEDs, lamps, motors and fuses onto a panel, wire terminals freely, and watch a live electrical simulation. Includes ten sample relay activities such as latching, start/stop, interlock and sequence control. Type a component name anywhere in the workspace to add it, like an AutoCAD command line.">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <style>
 :root{--bg:#eef0f1;--pn:#fff;--tx:#1c2328;--mu:#5b6770;--bd:#c5ccd1;--ac:#d9730d;color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
@@ -11,7 +11,7 @@ header{display:flex;flex-wrap:wrap;gap:6px;align-items:center;padding:6px 10px;b
 button,select,input{font:inherit;color:var(--tx);background:var(--bg);border:1px solid var(--bd);border-radius:4px;padding:4px 8px}
 button{cursor:pointer}button:hover{border-color:var(--ac)}button:focus-visible,select:focus-visible,input:focus-visible{outline:2px solid var(--ac)}
 main{display:grid;grid-template-columns:200px minmax(0,1fr) 240px;min-height:0}
-aside{overflow:auto;background:var(--pn);padding:8px;border-right:1px solid var(--bd)}#R{border-left:1px solid var(--bd);border-right:0}
+aside{overflow:auto;background:var(--pn);padding:8px;border-right:1px solid var(--bd)}#RW{border-left:1px solid var(--bd);border-right:0}
 aside button{display:block;width:100%;text-align:left;margin:0 0 4px}aside h3{margin:8px 0 6px;font-size:13px}
 aside label{display:flex;justify-content:space-between;align-items:center;margin:6px 0;gap:6px}
 #bw{position:relative;overflow:hidden;background:#c9d3d8}svg{position:absolute;inset:0;width:100%;height:100%;touch-action:none}#pin{position:fixed;z-index:9;pointer-events:none;background:#1c2328;color:#f2f5f7;border-radius:6px;padding:6px 10px;font-size:12px;line-height:1.55;box-shadow:0 3px 12px #0006;display:none}#pin b{color:#f2c744}#pin i{color:#9fb0ba;font-style:normal}
@@ -22,7 +22,7 @@ footer h4{margin:0 0 4px}#ai p{margin:4px 0}
 .body{fill:#f4f6f7;stroke:#4a5560;stroke-width:1.5}.cs .body{stroke:#d9730d;stroke-width:3}
 .t{font:700 9px system-ui,sans-serif;fill:#222;text-anchor:middle}.lb{font:8px system-ui,sans-serif;fill:#333;text-anchor:middle}
 .term{fill:#c89b2b;stroke:#222;stroke-width:1.5;cursor:crosshair}.term.hov,.term.act{fill:#fff;stroke:#d9730d;stroke-width:3}
-.wire{fill:none;stroke-width:4.5;stroke-linecap:round;cursor:pointer}.wire.sel{stroke-dasharray:9 5}.wo{fill:none;stroke:#000;stroke-opacity:.45;stroke-width:7.5;stroke-linecap:round;pointer-events:none}
+.wire{fill:none;stroke-width:4.5;stroke-linecap:round;cursor:pointer}.wire.sel{stroke-width:6}.wo{fill:none;stroke:#000;stroke-opacity:.45;stroke-width:7.5;stroke-linecap:round;pointer-events:none}
 .seg{font:700 12px ui-monospace,monospace;text-anchor:middle}
 @media(max-width:900px){html,body{height:auto}body{display:block}main{display:block}#bw{height:70vh}aside{border:0}footer{grid-template-columns:repeat(2,1fr);height:auto}}
 /* ---- industrial theme ---- */
@@ -44,15 +44,55 @@ aside h3{font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:var(
 footer{background:linear-gradient(180deg,#222b31,#1a2126);color:#dfe7ec;border-top:3px solid #34424c}
 footer h4{color:var(--ac);font-size:11px;letter-spacing:.1em;text-transform:uppercase;border-bottom:1px solid #3a4953;padding-bottom:3px}footer .g{color:#4ddf83}footer .r{color:#ff8a80}footer .w{color:#ffc15a}
 @media(max-width:900px){header{padding:62px 12px 8px}#brand{width:100%;height:50px;clip-path:none;justify-content:flex-end;padding-right:14px}}
+/* ---- collapsible panels, workspace tools, fullscreen, glow ---- */
+main{transition:grid-template-columns .25s ease}
+aside{min-width:0}
+.ph{display:flex;align-items:center;gap:6px;border-bottom:1px solid var(--bd);margin:0 0 8px;padding-bottom:4px}
+.ph h3{flex:1;margin:0;border:0;padding:0}
+.ph button{width:auto;margin:0;padding:2px 9px;line-height:1.2}
+body.noL main{grid-template-columns:0 minmax(0,1fr) 240px}body.noR main{grid-template-columns:200px minmax(0,1fr) 0}body.noL.noR main{grid-template-columns:0 minmax(0,1fr) 0}
+body.noL #L,body.noR #RW{padding:0;opacity:0;visibility:hidden;border-width:0;transition:padding .25s,opacity .2s,visibility 0s .25s}
+footer{display:flex;flex-direction:column;gap:4px;height:176px;overflow:hidden;transition:height .25s ease,padding .25s ease}
+#fg{display:grid;grid-template-columns:repeat(5,1fr);gap:10px;flex:1;min-height:0;overflow:auto}
+.fh{display:flex;align-items:center;justify-content:space-between;font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:#9fb0ba}
+.fh button{background:#33414b;color:#eef3f6;border:1px solid #4a5b67;padding:0 9px}
+body.noF footer{height:0;padding-top:0;padding-bottom:0;border-top-width:0}
+#wt{position:absolute;top:10px;left:10px;z-index:5;display:flex;gap:6px;flex-wrap:wrap}
+#wt button{display:inline-flex;align-items:center;gap:6px;background:#1f2a31ee;color:#eef3f6;border:1px solid #4a5b67}#wt button:hover{border-color:var(--ac)}#wt button[aria-pressed=true]{border-color:#7d8f9b}
+
+
+.wh{fill:none;stroke:#ffe066;stroke-width:13;stroke-linecap:round;opacity:.8;pointer-events:none;filter:drop-shadow(0 0 6px #ffb020);animation:gl 1.2s ease-in-out infinite}@keyframes gl{50%{opacity:.35}}
+.wi{fill:none;stroke:transparent;stroke-width:14;cursor:pointer}
+.term.net{fill:#fff4b0;stroke:#ff9f1c;stroke-width:3;filter:drop-shadow(0 0 5px #ffb020)}
+@media(max-width:900px){footer{height:auto;overflow:visible}#fg{grid-template-columns:repeat(2,1fr)}body.noL #L,body.noR #RW,body.noF footer{display:none}}
+/* ---- stronger highlight, colours ---- */
+.wh{stroke:#fff04d;stroke-width:26;opacity:.92;filter:drop-shadow(0 0 6px #ffe600) drop-shadow(0 0 14px #ff9f1c) drop-shadow(0 0 24px #ff6a00)}
+.wire.hl{stroke-width:9}.wo.hl{stroke-width:13;stroke-opacity:.7}
+.nr{fill:none;stroke:#fff04d;stroke-width:4;filter:drop-shadow(0 0 6px #ff9f1c);pointer-events:none}.term.net{r:9px}
+[data-k=pb]{--c:#22b14c}[data-k=led]{--c:#e03030}
+/* ---- AutoCAD-style component command line ---- */
+#cmd{display:none;position:absolute;left:50%;bottom:16px;transform:translateX(-50%);width:min(440px,calc(100% - 24px));z-index:8;flex-direction:column;gap:4px;font-size:13px}
+#cmdl{max-height:232px;overflow-y:auto;background:#1c2328f2;border:1px solid #4a5b67;border-radius:6px;box-shadow:0 6px 18px #0006;padding:3px}
+#cmdl:empty{display:none}
+#cmdl .ci{display:flex;align-items:center;gap:8px;padding:6px 8px;border-radius:4px;color:#eef3f6;cursor:pointer;border-left:3px solid transparent}
+#cmdl .ci.on{background:#33424d;border-left-color:var(--ac)}
+#cmdl .ci i{width:9px;height:9px;border-radius:50%;background:var(--c,#7d8f9b);flex:none;border:1px solid #0006}
+#cmdl .ci b{font-weight:600;white-space:nowrap}#cmdl .ci em{font-style:normal;color:#9fb0bb;font-size:11px;margin-left:auto;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#cmdl .cn{padding:7px 9px;color:#ffb3a8}
+#cmdr{display:flex;align-items:center;gap:8px;background:#1f2a31f2;border:1px solid var(--ac);border-radius:6px;padding:4px 8px;box-shadow:0 6px 18px #0006}
+#cmdr label{color:var(--ac);font-weight:700;white-space:nowrap}
+#cmdi{flex:1;min-width:0;background:transparent;border:0;color:#fff;padding:4px 2px;font-size:14px;outline:0}
+#cmdr small{color:#8fa1ad;white-space:nowrap;font-size:11px}
+body.placing #sv{cursor:move}
 </style></head><body>
 <header><div id=brand>RELAY TRAINER SIMULATOR</div>
 <button id=bR>Start simulation</button><button id=bP>Pause simulation</button><button id=bX>Reset simulation</button>
 <button id=bCW>Clear all wires</button><button id=bCB>Clear board</button><button id=bU>Undo</button><button id=bD>Redo</button>
 <label>Wire color <select id=wc></select></label><label><input type=checkbox id=wn> Wire numbers</label><button id=bN>Auto-number wires</button><button id=bZm aria-label="Zoom out">−</button><span id=zl>100%</span><button id=bZp aria-label="Zoom in">+</button><button id=bZ>Reset view</button><label><input type=checkbox id=so checked> Sound</label><input type=range id=vo min=0 max=100 value=60 style="width:80px" aria-label="Volume">
 <input id=sn value="Circuit 1" size=10 aria-label="Circuit name"><button id=bS>Save circuit</button><select id=ls aria-label="Saved circuits"></select><button id=bL>Load circuit</button><span id=nt class=mu></span></header>
-<main><aside id=L><h3>Components</h3><div id=tbx></div><h3>Activity library</h3><select id=as style="width:100%;margin-bottom:4px"></select><button id=bA>Load activity</button><div id=ai class=mu></div></aside>
-<section id=bw><svg id=sv></svg></section><div id=pin></div><aside id=R></aside></main>
-<footer><div><h4>Power supplies</h4><div id=f1></div></div><div><h4>Relay coils and contacts</h4><div id=f2></div></div><div><h4>Indicators and loads</h4><div id=f3></div></div><div><h4>Pushbuttons and switches</h4><div id=f4></div></div><div><h4>Continuity, warnings</h4><div id=f5></div></div></footer>
+<main><aside id=L><div class=ph><h3>Components</h3><button data-close=noL aria-label="Collapse components panel" title="Collapse panel">‹</button></div><div id=tbx></div><h3>Activity library</h3><select id=as style="width:100%;margin-bottom:4px"></select><button id=bA>Load activity</button><div id=ai class=mu></div></aside>
+<section id=bw><svg id=sv></svg><div id=wt><button class=nofs id=tnoL data-close=noL aria-pressed=true title="Show or hide the Components panel">◧ Components</button><button class=nofs id=tnoR data-close=noR aria-pressed=true title="Show or hide the Properties panel">◨ Properties</button><button class=nofs id=tnoF data-close=noF aria-pressed=true title="Show or hide the monitoring panel">▭ Monitor</button><button id=bF title="Fit all components in view">Fit all</button></div><div id=cmd role=dialog aria-label="Component command"><div id=cmdl role=listbox></div><div id=cmdr><label for=cmdi>Component:</label><input id=cmdi type=text autocomplete=off autocapitalize=off spellcheck=false maxlength=40 placeholder="type a component name" aria-label="Component command"><small>↑↓ Enter Esc</small></div></div></section><div id=pin></div><aside id=RW><div class=ph><h3>Properties</h3><button data-close=noR aria-label="Collapse properties panel" title="Collapse panel">›</button></div><div id=R></div></aside></main>
+<footer><div class=fh><span>Monitoring</span><button data-close=noF aria-label="Collapse monitoring panel" title="Collapse panel">⌄</button></div><div id=fg><div><h4>Power supplies</h4><div id=f1></div></div><div><h4>Relay coils and contacts</h4><div id=f2></div></div><div><h4>Indicators and loads</h4><div id=f3></div></div><div><h4>Pushbuttons and switches</h4><div id=f4></div></div><div><h4>Continuity, warnings</h4><div id=f5></div></div></div></footer>
 <script>
 const $=q=>document.querySelector(q),sv=$('#sv');
 const D={psu:{n:'DC SUPPLY',g:[['+','-']],p:{V:12,on:1}},pb:{n:'PUSHBUTTON',g:[['NC1','NC2'],['NO1','NO2']],p:{col:'green',mode:'momentary'}},
@@ -61,8 +101,8 @@ led:{n:'LED',g:[['A','K']],p:{col:'green'}},lamp:{n:'PILOT LAMP',g:[['1','2']],p
 spst:{n:'SPST SWITCH',g:[['1','2']],p:{}},spdt:{n:'SPDT SWITCH',g:[['COM','NO','NC']],p:{}},dpdt:{n:'DPDT SWITCH',g:[['COM1','NO1','NC1'],['COM2','NO2','NC2']],p:{}},
 fuse:{n:'FUSE',g:[['1','2']],p:{A:2}},cb:{n:'BREAKER',g:[['1','2']],p:{A:3}},tb:{n:'TERMINAL BLOCK',g:[['1','2','3','4']],p:{}},jn:{n:'JUNCTION',g:[['J']],p:{}}};
 const PRE={psu:'PS',pb:'PB',relay:'K',timer:'T',led:'LED',lamp:'L',buzzer:'BZ',motor:'M',spst:'SW',spdt:'SW',dpdt:'SW',fuse:'F',cb:'CB',tb:'TB',jn:'J'};
-const CL={green:'#22b14c',red:'#e03030',yellow:'#f2c80f',blue:'#2f6fed',amber:'#ffb020',white:'#fff8d8'};
-const TB=[['Pushbutton, green START','pb',{col:'green'}],['Pushbutton, red STOP','pb',{col:'red'}],['Pushbutton, yellow','pb',{col:'yellow'}],['DPDT relay','relay'],['Timer relay (on-delay)','timer'],['DC power supply','psu'],['LED, green','led',{col:'green'}],['LED, red','led',{col:'red'}],['LED, yellow','led',{col:'yellow'}],['Pilot lamp','lamp'],['Buzzer','buzzer'],['DC motor','motor'],['SPST switch','spst'],['SPDT switch','spdt'],['DPDT switch','dpdt'],['Fuse','fuse'],['Circuit breaker','cb'],['Terminal block','tb'],['Junction point','jn']];
+const CL={green:'#22b14c',red:'#e03030',yellow:'#f2c80f',blue:'#2f6fed',orange:'#f28c1a',pink:'#f06aa8',purple:'#8e4fd1',amber:'#ffb020',white:'#fff8d8'},COLS=['red','orange','yellow','green','blue','pink','purple'];
+const TB=[['Pushbutton','pb'],['DPDT relay','relay'],['Timer relay (on-delay)','timer'],['DC power supply','psu'],['LED','led'],['Pilot lamp','lamp'],['Buzzer','buzzer'],['DC motor','motor'],['SPST switch','spst'],['SPDT switch','spdt'],['DPDT switch','dpdt'],['Fuse','fuse'],['Circuit breaker','cb'],['Terminal block','tb'],['Junction point','jn']];
 const WCOL=[['Blue, 12V control','#1f5fe0'],['Black, 24V output','#1a1a1a'],['Red','#d62828'],['Green','#2a9d3a'],['Yellow','#e9b800'],['Orange','#f07a00']];
 const LD={relay:['A1','A2'],timer:['A1','A2'],led:['A','K'],lamp:['1','2'],buzzer:['+','-'],motor:['M+','M-'],psu:['+','-']};
 const LBL={V:'Voltage (V)',col:'Color',mode:'Mode',delay:'Delay (s)',A:'Rating (A)'};
@@ -141,7 +181,7 @@ function vis(c,w){const s=c.s,p=c.p,x=w/2,t=c.t,K=CL[p.col]||'#888';
 
 if(t=='psu'){const on=p.on&&!s.trip;return`<g data-act="tog" style="cursor:pointer"><rect x="8" y="16" width="${w-16}" height="26" rx="3" fill="#0b1d12"/><text x="${x}" y="34" class="seg" fill="${s.trip?'#ff5050':on?'#4dff88':'#6b7b70'}">${s.trip?'TRIP':on?p.V+'V '+(s.I||0).toFixed(1)+'A':'OFF'}</text></g>`}
 if(t=='pb'){const a=w/4+9,b=3*w/4-9,ln=(y,cl)=>cl?`<line x1="${a}" y1="${y}" x2="${b}" y2="${y}" stroke="#2a9d3a" stroke-width="4" stroke-linecap="round"/>`:`<line x1="${a}" y1="${y}" x2="${b}" y2="${y}" stroke="#999" stroke-width="2" stroke-dasharray="2 7"/>`;
-return`<circle data-act="pb" cx="${x}" cy="25" r="${s.on?9:11}" fill="${K}" stroke="#222" stroke-width="2" opacity="${s.on?.65:1}" style="cursor:pointer"/><text x="${x}" y="45" class="lb">${({green:'GREEN START',red:'RED STOP',yellow:'YELLOW',blue:'BLUE'})[p.col]||''}${p.mode=='maintained'?' (maint.)':''}</text>`+ln(60,!s.on)+ln(102,!!s.on)}
+return`<circle data-act="pb" cx="${x}" cy="25" r="${s.on?9:11}" fill="${K}" stroke="#222" stroke-width="2" opacity="${s.on?.65:1}" style="cursor:pointer"/><text x="${x}" y="45" class="lb">${(p.col||'').toUpperCase()}${p.mode=='maintained'?' (maint.)':''}</text>`+ln(60,!s.on)+ln(102,!!s.on)}
 if(t=='relay'||t=='timer')return`<circle cx="16" cy="29" r="6" fill="${s.e?'#3ddc5a':'#667'}" stroke="#222"/><text x="27" y="26" class="lb" style="text-anchor:start">COIL ${p.V}V</text>${t=='timer'?`<text x="27" y="38" class="lb" style="text-anchor:start">${(s.t||0).toFixed(1)}/${p.delay}s</text>`:''}<line x1="${w-30}" y1="38" x2="${w-30+(s.e?12:-12)}" y2="22" stroke="#222" stroke-width="3" stroke-linecap="round"/>`;
 if(t=='led')return(s.lit?`<circle cx="${x}" cy="29" r="19" fill="${K}" opacity=".35"/>`:'')+`<circle cx="${x}" cy="29" r="11" fill="${K}" opacity="${s.lit?1:.3}" stroke="#222" stroke-width="2"/>`;
 if(t=='lamp')return`<circle cx="${x}" cy="29" r="12" fill="${K}" opacity="${.2+.8*Math.min(1,s.b)}" stroke="#222" stroke-width="2"/><path d="M${x-8} 21l16 16M${x+8} 21l-16 16" stroke="#222"/>`;
@@ -150,10 +190,11 @@ if(t=='motor'){const a=Math.abs(s.sp)>.05,d=(.8/Math.min(1.5,Math.abs(s.sp)||1))
 if(t=='spst'||t=='spdt'||t=='dpdt')return`<g data-act="sw" style="cursor:pointer"><rect x="${x-22}" y="21" width="44" height="16" rx="8" fill="${s.on?'#2a9d3a':'#999'}"/><circle cx="${s.on?x+14:x-14}" cy="29" r="7" fill="#fff" stroke="#333"/></g>`;
 if(t=='fuse'||t=='cb')return`<g data-act="reset" style="cursor:pointer"><rect x="${x-26}" y="20" width="52" height="14" rx="${t=='fuse'?7:2}" fill="${s.blown?'#f3b5b5':'#fff'}" stroke="#333"/>${s.blown?'':`<line x1="${x-20}" y1="27" x2="${x+20}" y2="27" stroke="#333" stroke-width="2"/>`}<text x="${x}" y="44" class="lb">${p.A}A</text></g>`;
 return''}
-function draw(){let o=`<defs><pattern id="gp" width="20" height="20" patternUnits="userSpaceOnUse"><circle cx="10" cy="10" r="1.2" fill="#8996a0"/></pattern></defs><g transform="translate(${Z.x},${Z.y}) scale(${Z.k})"><rect x="-6000" y="-6000" width="12000" height="12000" fill="#c9d3d8"/><rect x="-6000" y="-6000" width="12000" height="12000" fill="url(#gp)"/>`,tm='';
+function draw(){let o=`<defs><pattern id="gp" width="20" height="20" patternUnits="userSpaceOnUse" patternTransform="translate(${Z.x},${Z.y}) scale(${Z.k})"><circle cx="10" cy="10" r="1.2" fill="#8996a0"/></pattern></defs><rect width="100%" height="100%" fill="#c9d3d8"/><rect width="100%" height="100%" fill="url(#gp)"/><g transform="translate(${Z.x},${Z.y}) scale(${Z.k})">`,tm='',hl=selW?netOf(selW):null;
 S.c.forEach(c=>{const g=gd(c),j=c.t=='jn';o+=`<g transform="translate(${c.x},${c.y})" data-c="${c.id}" class="${c.id==sel?'cs':''}">`+(j?`<circle class="body" cx="15" cy="15" r="13"/>`:`<rect class="body" width="${g.w}" height="${g.h}" rx="6"/><text x="${g.w/2}" y="11" class="t"${(c.nm?c.nm:PRE[c.t]+c.n+' '+D[c.t].n).length*5.6>g.w-8?` textLength="${g.w-8}" lengthAdjust="spacingAndGlyphs"`:''}>${c.nm?nm(c):nm(c)+' '+D[c.t].n}</text>${vis(c,g.w)}`);
-for(const n in g.tp){const q=g.tp[n],k=c.id+'.'+n;if(!j&&!g.nolb)o+=`<text x="${q.x}" y="${q.y+18}" class="lb">${n}</text>`;tm+=`<circle class="term${wf==k?' act':hv==k?' hov':''}" cx="${c.x+q.x}" cy="${c.y+q.y}" r="${j?6:7}" data-t="${k}"/>`}o+='</g>'});
-S.w.forEach(w=>{const a=P(w.a),b=P(w.b);if(a&&b){const d=cv(a,b);o+=`<path class="wo" d="${d}"/><path class="wire${w.id==selW?' sel':''}" stroke="${w.col}" d="${d}" data-w="${w.id}"/>`;if(showWN&&w.lb){const mx=(a.x+b.x)/2,my=(a.y+b.y)/2+.75*(Math.min(70,Math.hypot(a.x-b.x,a.y-b.y)/3)+12),L=esc(w.lb),tw=L.length*6.5+10;o+=`<g data-w="${w.id}" style="cursor:pointer"><rect x="${mx-tw/2}" y="${my-8}" width="${tw}" height="16" rx="3" fill="#fff" fill-opacity=".92" stroke="${w.col}" stroke-width="1.5"/><text x="${mx}" y="${my+4}" text-anchor="middle" style="font:700 10px system-ui,sans-serif" fill="#111">${L}</text></g>`}}});
+for(const n in g.tp){const q=g.tp[n],k=c.id+'.'+n;if(!j&&!g.nolb)o+=`<text x="${q.x}" y="${q.y+18}" class="lb">${n}</text>`;tm+=(hl&&hl.t.has(k)?`<circle class="nr" cx="${c.x+q.x}" cy="${c.y+q.y}" r="13"/>`:'')+`<circle class="term${wf==k?' act':hv==k?' hov':''}${hl&&hl.t.has(k)?' net':''}" cx="${c.x+q.x}" cy="${c.y+q.y}" r="${j?6:7}" data-t="${k}"/>`}o+='</g>'});
+if(hl)S.w.forEach(w=>{if(hl.w.has(w.id)){const a=P(w.a),b=P(w.b);if(a&&b)o+=`<path class="wh" d="${cv(a,b)}"/>`}});
+S.w.slice().sort((p,q)=>(hl&&hl.w.has(p.id)?1:0)-(hl&&hl.w.has(q.id)?1:0)).forEach(w=>{const a=P(w.a),b=P(w.b);if(a&&b){const d=cv(a,b);o+=`<path class="wo${hl&&hl.w.has(w.id)?' hl':''}" d="${d}"/><path class="wire${hl&&hl.w.has(w.id)?' hl':''}${w.id==selW?' sel':''}" stroke="${w.col}" d="${d}" data-w="${w.id}"/><path class="wi" d="${d}" data-w="${w.id}"/>`;if(showWN&&w.lb){const mx=(a.x+b.x)/2,my=(a.y+b.y)/2+.75*(Math.min(70,Math.hypot(a.x-b.x,a.y-b.y)/3)+12),L=esc(w.lb),tw=L.length*6.5+10;o+=`<g data-w="${w.id}" style="cursor:pointer"><rect x="${mx-tw/2}" y="${my-8}" width="${tw}" height="16" rx="3" fill="#fff" fill-opacity=".92" stroke="${w.col}" stroke-width="1.5"/><text x="${mx}" y="${my+4}" text-anchor="middle" style="font:700 10px system-ui,sans-serif" fill="#111">${L}</text></g>`}}});
 o+=tm;if(wf&&P(wf))o+=`<path id="rb" d="${cv(P(wf),mp)}" fill="none" stroke="${wc}" stroke-width="3" stroke-dasharray="4 4" pointer-events="none"/>`;sv.innerHTML=o+'</g>';$('#zl').textContent=Math.round(Z.k*100)+'%'}
 /* ---------- panels ---------- */
 function panels(){const a=[],b=[],d=[],e=[];
@@ -173,9 +214,9 @@ if(!c){el.innerHTML='<h3>Properties</h3><p class=mu>Select a component or wire. 
 const p=c.p,sl=(k,o)=>`<label>${LBL[k]}<select data-p="${k}">${o.map(v=>`<option ${p[k]==v?'selected':''}>${v}</option>`).join('')}</select></label>`;
 let h=`<h3>${nm(c)} ${D[c.t].n}</h3><label>Name<input data-nm value="${esc(c.nm||'')}" placeholder="${PRE[c.t]+c.n}" maxlength="24" size="12"></label>`;
 if(c.t=='psu')h+=sl('V',[5,12,24])+`<button data-ptog>${p.on?'Switch OFF':'Switch ON'}</button>`;
-if(c.t=='pb')h+=sl('col',['green','red','yellow','blue'])+sl('mode',['momentary','maintained']);
+if(c.t=='pb')h+=sl('col',COLS)+sl('mode',['momentary','maintained']);
 if(c.t=='relay')h+=sl('V',[12,24]);if(c.t=='timer')h+=sl('V',[12,24])+sl('delay',[1,2,3,5,10]);
-if(c.t=='led')h+=sl('col',['green','red','yellow']);if(c.t=='lamp')h+=sl('V',[12,24])+sl('col',['amber','white'])+'<button data-rst>Replace lamp</button>';
+if(c.t=='led')h+=sl('col',COLS);if(c.t=='lamp')h+=sl('V',[12,24])+sl('col',['amber','white'])+'<button data-rst>Replace lamp</button>';
 if(c.t=='fuse'||c.t=='cb')h+=sl('A',[.5,1,2,3,5])+'<button data-rst>Reset</button>';
 
 h+=`<table id=tv></table><button data-delc>Delete component</button>`;el.innerHTML=h;tvupd()}
@@ -205,7 +246,7 @@ const upd=()=>run?step(0):chk();setInterval(()=>run&&step(.05),50);
 const sc=e=>{const r=sv.getBoundingClientRect();return{x:e.clientX-r.left,y:e.clientY-r.top}};
 const pt=e=>{const s=sc(e);return{x:(s.x-Z.x)/Z.k,y:(s.y-Z.y)/Z.k}};
 /* zoom keeps the world point under the cursor fixed */
-function zoomAt(mx,my,f){const k=Math.max(.3,Math.min(3,Z.k*f)),wx=(mx-Z.x)/Z.k,wy=(my-Z.y)/Z.k;Z.x=mx-wx*k;Z.y=my-wy*k;Z.k=k;draw()}
+function zoomAt(mx,my,f){const k=Math.max(.1,Math.min(3,Z.k*f)),wx=(mx-Z.x)/Z.k,wy=(my-Z.y)/Z.k;Z.x=mx-wx*k;Z.y=my-wy*k;Z.k=k;draw()}
 function onWheel(e){e.preventDefault();if(e.ctrlKey){const s=sc(e);zoomAt(s.x,s.y,e.deltaY<0?1.1:1/1.1)}else{Z.x-=e.deltaX;Z.y-=e.deltaY;draw()}}
 $('#bw').addEventListener('wheel',onWheel,{passive:false});
 const cz=f=>zoomAt(sv.clientWidth/2,sv.clientHeight/2,f);
@@ -217,13 +258,27 @@ if(t=='tb')return h+'<br><b>1</b> <b>2</b> <b>3</b> <b>4</b> <i>all four termina
 const nt=NT[t]||{};return h+Object.keys(G[t].tp).map(n=>`<br><b>${n}</b> <i>${nt[n]||''}</i>`).join('')}
 function pinShow(t,p,x,y){const e=$('#pin');e.innerHTML=pinHTML(t,p);e.style.display='block';e.style.left=Math.max(4,Math.min(x+16,innerWidth-260))+'px';e.style.top=Math.max(4,Math.min(y+12,innerHeight-230))+'px'}
 const pinHide=()=>{$('#pin').style.display='none'};
+/* ---------- panels, fullscreen, view, clipboard ---------- */
+const BD=()=>document.body.classList;
+function syncT(){['noL','noR','noF'].forEach(c=>{const b=$('#t'+c);if(b)b.setAttribute('aria-pressed',String(!BD().contains(c)))})}
+function tgl(c){BD().toggle(c);syncT();if(c=='noR')props()}
+addEventListener('click',e=>{const t=e.target,cl=t&&t.closest,b=cl&&t.closest('[data-close]');if(b)tgl(b.dataset.close)});
+
+
+
+function fitAll(){if(!S.c.length){Z={k:1,x:30,y:20};return draw()}let x0=1e9,y0=1e9,x1=-1e9,y1=-1e9;S.c.forEach(c=>{const g=gd(c);x0=Math.min(x0,c.x);y0=Math.min(y0,c.y);x1=Math.max(x1,c.x+g.w);y1=Math.max(y1,c.y+g.h)});const w=sv.clientWidth,h=sv.clientHeight,k=Math.max(.1,Math.min(1.5,Math.min((w-80)/(x1-x0),(h-80)/(y1-y0))));Z={k,x:(w-(x1-x0)*k)/2-x0*k,y:(h-(y1-y0)*k)/2-y0*k};draw()}
+/* the conductor containing a wire: wires plus the commoned terminal block; contacts are not followed */
+function netOf(id){const w0=S.w.find(w=>w.id==id);if(!w0)return null;const adj={},ad=(a,b)=>{(adj[a]=adj[a]||[]).push(b);(adj[b]=adj[b]||[]).push(a)};S.w.forEach(w=>ad(w.a,w.b));S.c.forEach(c=>{if(c.t=='tb')for(let j=2;j<=4;j++)ad(c.id+'.1',c.id+'.'+j)});const t=new Set([w0.a]),q=[w0.a];while(q.length){const k=q.pop();(adj[k]||[]).forEach(n=>{if(!t.has(n)){t.add(n);q.push(n)}})}return{t,w:new Set(S.w.filter(w=>t.has(w.a)).map(w=>w.id))}}
+let clip=null;const cpy=(c,k)=>({t:c.t,p:JSON.parse(JSON.stringify(c.p)),nm:c.nm,x:c.x,y:c.y,k});
+function paste(){if(!clip)return;const k=++clip.k,c=add(clip.t,clip.x+24*k,clip.y+24*k,JSON.parse(JSON.stringify(clip.p)));if(clip.nm)c.nm=(clip.nm+' copy').slice(0,24);sel=c.id;selW=null;commit();draw();props();upd()}
+function clipKey(k){const c=cm(sel);if(k=='v'){if(!clip)return 0;paste();return 1}if(!c)return 0;if(k=='c')clip=cpy(c,0);else if(k=='x'){clip=cpy(c,-1);delSel()}else if(k=='d'){const s=clip;clip=cpy(c,0);paste();clip=s}else return 0;return 1}
 /* exact terminal detection: nearest terminal centre within a small hitbox, in world coordinates */
 function hit(p){const R=Math.min(14,Math.max(10,11/Z.k));let b=null,bd=R;S.c.forEach(c=>{const g=gd(c);for(const n in g.tp){const q=g.tp[n],d=Math.hypot(p.x-(c.x+q.x),p.y-(c.y+q.y));if(d<=bd){bd=d;b=c.id+'.'+n}}});return b}
 function setHv(k){if(k!==hv){hv=k;draw()}sv.style.cursor=k?'crosshair':''}
 function tipTxt(k){const[i,t]=sp(k),c=cm(i),n=c&&(NT[c.t]||{})[t];return`<b>${esc(t)}</b>`+(n?` <i>${n}</i>`:'')}
 function pinAt(h,x,y){const e=$('#pin');e.innerHTML=h;e.style.display='block';e.style.left=Math.max(4,Math.min(x,innerWidth-200))+'px';e.style.top=Math.max(4,Math.min(y,innerHeight-50))+'px'}
 function hover(e){const t=e.target;if(!t||!t.closest||!t.closest('#sv')||drag||pan){setHv(null);if(dragT==null)pinHide();return}const k=hit(mp);setHv(k);const off=Math.max(16,7*Z.k+10);if(k)pinAt(tipTxt(k),e.clientX+off,e.clientY+off);else if(wf)pinAt('<i>wire from</i> <b>'+esc(sp(wf)[1])+'</b>',e.clientX+16,e.clientY+16);else if(dragT==null)pinHide()}
-sv.addEventListener('pointerdown',e=>{mp=pt(e);const T=hit(mp),A=e.target.closest('[data-act]'),Wr=e.target.closest('[data-w]'),C=e.target.closest('[data-c]');
+sv.addEventListener('pointerdown',e=>{if(e.button>0)return;mp=pt(e);const T=hit(mp),A=e.target.closest('[data-act]'),Wr=e.target.closest('[data-w]'),C=e.target.closest('[data-c]');
 if(T){const k=T;if(!wf)wf=k;else{if(wf!=k&&!S.w.some(w=>(w.a==wf&&w.b==k)||(w.a==k&&w.b==wf))){S.w.push({id:S.id++,a:wf,b:k,col:wc});commit()}wf=null}draw();return}
 if(A){const c=cm(+A.closest('[data-c]').dataset.c),a=A.dataset.act,s=c.s;
 if(a=='pb'){if(c.p.mode=='maintained')s.on=s.on?0:1;else{s.on=1;held=c.id}}
@@ -233,16 +288,16 @@ if(Wr){selW=+Wr.dataset.w;sel=null;props();draw();return}
 if(C){const now=Date.now(),id=+C.dataset.c;if(dbl.id==id&&now-dbl.t<400)wantFocus=1;dbl={id,t:now};sel=id;selW=null;const c=cm(sel);drag={c,dx:mp.x-c.x,dy:mp.y-c.y,moved:0};props();draw();return}
 sel=selW=wf=null;pan={sx:e.clientX,sy:e.clientY,x:Z.x,y:Z.y};props();draw()});
 addEventListener('pointerdown',()=>A());
-addEventListener('pointermove',e=>{if(pan){Z.x=pan.x+e.clientX-pan.sx;Z.y=pan.y+e.clientY-pan.sy;draw();return}mp=pt(e);hover(e);if(drag){drag.c.x=Math.max(0,Math.round((mp.x-drag.dx)/10)*10);drag.c.y=Math.max(0,Math.round((mp.y-drag.dy)/10)*10);drag.moved=1;draw()}else if(wf){const rb=$('#rb'),a=P(wf);if(rb&&a)rb.setAttribute('d',cv(a,mp))}});
+addEventListener('pointermove',e=>{if(pan){Z.x=pan.x+e.clientX-pan.sx;Z.y=pan.y+e.clientY-pan.sy;draw();return}mp=pt(e);hover(e);if(drag){drag.c.x=Math.round((mp.x-drag.dx)/10)*10;drag.c.y=Math.round((mp.y-drag.dy)/10)*10;drag.moved=1;draw()}else if(wf){const rb=$('#rb'),a=P(wf);if(rb&&a)rb.setAttribute('d',cv(a,mp))}});
 addEventListener('pointerup',()=>{pan=null;if(wantFocus){wantFocus=0;setTimeout(()=>{const i=$('#R input[data-nm]');if(i){i.focus();i.select()}},30)}if(held){const c=cm(held);if(c)c.s.on=0;held=null;upd()}if(drag){if(drag.moved)commit();drag=null}});
 function delSel(){if(selW){S.w=S.w.filter(w=>w.id!=selW);selW=null}else if(sel){const id=sel;S.c=S.c.filter(c=>c.id!=id);S.w=S.w.filter(w=>sp(w.a)[0]!=id&&sp(w.b)[0]!=id);sel=null}else return;commit();draw();props();upd()}
-addEventListener('keydown',e=>{const tg=e.target.tagName||'';if((e.ctrlKey||e.metaKey)&&!/INPUT|TEXTAREA/.test(tg)){const k=(e.key||'').toLowerCase();if(k=='z'&&!e.shiftKey){e.preventDefault();undo();return}if(k=='y'||(k=='z'&&e.shiftKey)){e.preventDefault();redo();return}}if(/INPUT|SELECT|TEXTAREA/.test(tg))return;if(e.key=='Delete'||e.key=='Backspace')delSel();if(e.key=='Escape'){wf=null;draw()}});
+addEventListener('keydown',e=>{const tg=e.target.tagName||'';if((e.ctrlKey||e.metaKey)&&!/INPUT|TEXTAREA/.test(tg)){const k=(e.key||'').toLowerCase();if(k=='z'&&!e.shiftKey){e.preventDefault();undo();return}if(k=='y'||(k=='z'&&e.shiftKey)){e.preventDefault();redo();return}if(k.length==1&&'cvxd'.includes(k)&&!/SELECT/.test(tg)&&!(e.target&&e.target.isContentEditable)&&clipKey(k)){e.preventDefault();return}}if(/INPUT|SELECT|TEXTAREA/.test(tg))return;if(e.key=='Delete'||e.key=='Backspace')delSel();if(e.key=='Escape'){wf=null;draw()}});
 function rIn(e){const t=e.target,d=t.dataset;if('nm' in d)cm(sel).nm=t.value.slice(0,24);else if('wl' in d)S.w.find(w=>w.id==selW).lb=t.value;else return;draw();panels()}
 $('#R').oninput=rIn;
 $('#R').onchange=rCh;function rCh(e){const t=e.target,d=t.dataset;if('nm' in d||'wl' in d){if('nm' in d){const c=cm(sel);c.nm=t.value.trim().slice(0,24);t.value=c.nm}commit();draw();panels();return}if(d.p){const c=cm(sel);c.p[d.p]=isNaN(t.value)?t.value:+t.value;if(d.p=='mode')c.s.on=0}else if('wc' in d)S.w.find(w=>w.id==selW).col=t.value;else return;commit();draw();props()};
 $('#R').onclick=rCk;function rCk(e){const d=e.target.dataset,c=cm(sel);if('ptog' in d){c.p.on=c.p.on?0:1;c.s.trip=0}else if('rst' in d){c.s.blown=0;c.s.burnt=0}else if('delc' in d||'delw' in d)return delSel();else return;commit();draw();props()};
-function addTB(i,x,y){const[,t,p]=TB[i],c=add(t,Math.max(0,Math.round((x-G[t].w/2)/10)*10),Math.max(0,Math.round(y/10)*10),p);sel=c.id;selW=null;commit();draw();props();upd()}
-$('#tbx').innerHTML=TB.map((x,i)=>`<button draggable="true" data-i="${i}" data-k="${(x[2]&&x[2].col)||x[1]}">${x[0]}</button>`).join('');
+function addTB(i,x,y){const[,t,p]=TB[i],c=add(t,Math.round((x-G[t].w/2)/10)*10,Math.round(y/10)*10,p);sel=c.id;selW=null;commit();draw();props();upd()}
+$('#tbx').innerHTML=TB.map((x,i)=>`<button draggable="true" data-i="${i}" data-k="${x[1]}">${x[0]}</button>`).join('');
 $('#tbx').onclick=e=>{const i=e.target.dataset.i;if(i!=null){const n=S.c.length;addTB(+i,(sv.clientWidth/2-Z.x)/Z.k+(n%5)*40-80,(sv.clientHeight/2-Z.y)/Z.k-60+(n%4)*30)}};
 $('#tbx').onmouseover=e=>{const i=e.target.dataset.i;if(i!=null){const r=e.target.getBoundingClientRect(),[,t,p]=TB[i];pinShow(t,{...D[t].p,...p},r.right+8,r.top)}};
 $('#tbx').onmouseout=()=>{if(dragT==null)pinHide()};
@@ -255,7 +310,7 @@ const note=m=>{$('#nt').textContent=m;setTimeout(()=>$('#nt').textContent='',300
 $('#bR').onclick=()=>{run=1;note('Simulation running')};$('#bP').onclick=()=>{run=0;stopAll();note('Simulation paused')};
 $('#wn').onchange=e=>{showWN=e.target.checked?1:0;draw()};
 $('#bN').onclick=()=>{let n=1;const used=new Set(S.w.map(w=>w.lb));S.w.forEach(w=>{if(!w.lb){while(used.has(String(n)))n++;w.lb=String(n);used.add(w.lb)}});showWN=1;$('#wn').checked=true;commit();draw();props()};
-$('#bZp').onclick=()=>cz(1.2);$('#bZm').onclick=()=>cz(1/1.2);$('#bZ').onclick=()=>{Z={k:1,x:30,y:20};draw()};
+$('#bZp').onclick=()=>cz(1.2);$('#bZm').onclick=()=>cz(1/1.2);$('#bZ').onclick=()=>{Z={k:1,x:30,y:20};draw()};$('#bF').onclick=fitAll;
 $('#so').onchange=e=>{sOn=e.target.checked?1:0;setvol()};$('#vo').oninput=e=>{vol=e.target.value/100;setvol()};
 $('#bX').onclick=()=>{S.c.forEach(c=>c.s={});sig='';run=1;step(0);note('Simulation reset')};
 $('#bCW').onclick=()=>{S.w=[];selW=wf=null;commit();draw();props();upd()};$('#bCB').onclick=()=>{S.c=[];S.w=[];sel=selW=wf=null;commit();draw();props();upd()};
@@ -285,5 +340,59 @@ migrate();const n={};a.c.forEach(x=>n[D[x[0]].n]=(n[D[x[0]].n]||0)+1);
 $('#ai').innerHTML=`<p><b>${a.t}</b></p><p>${a.o}</p><p>Parts: ${Object.entries(n).map(x=>x[1]+' x '+x[0].toLowerCase()).join(', ')}</p><p>Operate: ${a.s}</p><p>Expect: ${a.e}</p><p>Wires are editable, so change the circuit and test it.</p>`;
 sel=selW=wf=null;sig='';pv={};Z={k:1,x:30,y:20};commit();draw();props();step(0)}
 $('#bA').onclick=()=>loadAct(+$('#as').value);
-fill();commit();draw();props();panels();
+/* ---------- AutoCAD-style component command line: just start typing a component name ---------- */
+const cmdBox=$('#cmd'),cmdList=$('#cmdl'),cmdIn=$('#cmdi'),CMD={o:0,r:[],i:0};let plc=null,LPT={x:-1,y:-1};
+/* extra search words for each component type; the names themselves come from the Components Library list TB */
+const CKW={pb:'push button momentary switch contact',relay:'coil contactor dpdt',timer:'on delay delay ton',psu:'dc power supply source voltage',led:'light emitting diode indicator',lamp:'pilot light indicator bulb',buzzer:'alarm horn sounder',motor:'dc motor',spst:'toggle switch single pole',spdt:'changeover switch single pole double throw',dpdt:'switch double pole double throw changeover',fuse:'protection',cb:'circuit breaker protection trip',tb:'terminal block terminals strip connector',jn:'junction point node splice'};
+const cnz=s=>String(s).toLowerCase().replace(/[^a-z0-9\u00c0-\uffff]+/g,' ').trim();
+function cmdFind(q){const qs=cnz(q),tk=qs.split(' ').filter(Boolean),sq=qs.replace(/ /g,''),out=[];
+TB.forEach((x,i)=>{const nm=cnz(x[0]),sn=nm.replace(/ /g,''),ws=(nm+' '+x[1]+' '+(CKW[x[1]]||'')).split(' ');
+if(!tk.length){out.push([i,i]);return}
+if(!(sn.includes(sq)||tk.every(t=>ws.some(w=>w.startsWith(t))||nm.includes(t))))return;
+const sc=sn.startsWith(sq)?0:nm.split(' ').some(w=>w.startsWith(tk[0]))?1:sn.includes(sq)?2:3;out.push([sc*100+i,i])});
+return out.sort((a,b)=>a[0]-b[0]).map(r=>r[1])}
+function cmdDraw(){const R=CMD.r;
+cmdList.innerHTML=R.length?R.map((i,n)=>{const t=TB[i][1],c=CL[D[t].p.col],tm=D[t].g.map(r=>r.join(' ')).join(' | ');return`<div class="ci${n==CMD.i?' on':''}" role=option data-n="${n}"${c?` style="--c:${c}"`:''}><i></i><b>${esc(TB[i][0])}</b><em>${esc(tm)}</em></div>`}).join(''):'<div class=cn>No matching component</div>';
+const e=cmdList.querySelector('.on');if(e)e.scrollIntoView({block:'nearest'})}
+function cmdFilter(){CMD.r=cmdFind(cmdIn.value);CMD.i=0;cmdDraw()}
+function cmdOpen(ch){if(plc)placeEnd(1);CMD.o=1;cmdBox.style.display='flex';cmdIn.value=ch;cmdFilter();cmdIn.focus();cmdIn.setSelectionRange(ch.length,ch.length)}
+function cmdClose(){if(!CMD.o)return;CMD.o=0;cmdBox.style.display='none';cmdIn.value='';cmdList.innerHTML='';if(document.activeElement===cmdIn)cmdIn.blur()}
+function cmdPick(){const i=CMD.r[CMD.i];if(i==null)return;cmdClose();cmdMake(i)}
+/* the new part is centred on the mouse (or the middle of the visible workspace) and follows the mouse until the next click */
+function cmdMoveTo(c,cx,cy){const r=sv.getBoundingClientRect(),g=G[c.t];c.x=Math.round(((cx-r.left-Z.x)/Z.k-g.w/2)/10)*10;c.y=Math.round(((cy-r.top-Z.y)/Z.k-g.h/2)/10)*10}
+function cmdMake(i){const[,t,p]=TB[i],r=sv.getBoundingClientRect(),inn=LPT.x>=r.left&&LPT.x<=r.right&&LPT.y>=r.top&&LPT.y<=r.bottom,
+c=add(t,0,0,p);cmdMoveTo(c,inn?LPT.x:r.left+r.width/2,inn?LPT.y:r.top+r.height/2);
+sel=c.id;selW=null;wf=null;plc={id:c.id};BD().add('placing');draw();props();upd()}
+function placeEnd(ok){if(!plc)return;const c=cm(plc.id);plc=null;BD().remove('placing');
+if(c&&!ok){S.c=S.c.filter(x=>x.id!=c.id);S.w=S.w.filter(w=>sp(w.a)[0]!=c.id&&sp(w.b)[0]!=c.id);if(sel==c.id)sel=null}
+else if(c)commit();draw();props();upd()}
+cmdList.onmousedown=e=>e.preventDefault();
+cmdList.onmousemove=e=>{const d=e.target.closest&&e.target.closest('.ci');if(d&&+d.dataset.n!=CMD.i){CMD.i=+d.dataset.n;cmdList.querySelectorAll('.ci').forEach((x,n)=>x.classList.toggle('on',n==CMD.i))}};
+cmdList.onclick=e=>{const d=e.target.closest&&e.target.closest('.ci');if(d){CMD.i=+d.dataset.n;cmdPick()}};
+cmdIn.addEventListener('input',cmdFilter);
+cmdIn.addEventListener('keydown',e=>{if(e.isComposing)return;const n=CMD.r.length;
+if(e.key=='ArrowDown'){e.preventDefault();if(n){CMD.i=(CMD.i+1)%n;cmdDraw()}}
+else if(e.key=='ArrowUp'){e.preventDefault();if(n){CMD.i=(CMD.i+n-1)%n;cmdDraw()}}
+else if(e.key=='Enter'){e.preventDefault();cmdPick()}
+else if(e.key=='Escape'){e.preventDefault();e.stopPropagation();cmdClose()}
+else if(e.key=='Tab'){e.preventDefault();const i=CMD.r[CMD.i];if(i!=null){cmdIn.value=TB[i][0];cmdFilter()}}
+else if(e.key=='Backspace'&&!cmdIn.value){e.preventDefault();cmdClose()}});
+/* typing anywhere in the workspace opens the command line; text fields, shortcuts, dragging and wiring are left alone */
+addEventListener('keydown',e=>{const t=e.target,tg=t.tagName||'';
+if(CMD.o||e.isComposing)return;
+if(/INPUT|TEXTAREA|SELECT/.test(tg)||t.isContentEditable)return;
+if(e.key=='Escape'&&plc){e.preventDefault();placeEnd(0);return}
+if(e.key=='Enter'&&plc){e.preventDefault();placeEnd(1);return}
+const ag=e.getModifierState&&e.getModifierState('AltGraph');
+if(e.defaultPrevented||e.repeat||e.metaKey||(!ag&&(e.ctrlKey||e.altKey)))return;
+if(drag||pan||held||wf)return;
+if(!/^[\p{L}\p{N}]$/u.test(e.key))return;
+e.preventDefault();cmdOpen(e.key)});
+addEventListener('pointermove',e=>{LPT={x:e.clientX,y:e.clientY};if(!plc)return;const c=cm(plc.id);if(!c){plc=null;BD().remove('placing');return}
+const r=sv.getBoundingClientRect();if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)return;cmdMoveTo(c,e.clientX,e.clientY);draw()});
+addEventListener('pointerdown',e=>{const t=e.target,inC=t.closest&&t.closest('#cmd');if(inC)return;if(CMD.o)cmdClose();if(!plc)return;
+const c=cm(plc.id);if(!c){plc=null;BD().remove('placing');return}
+if(e.button===0&&t.closest&&t.closest('#sv')){cmdMoveTo(c,e.clientX,e.clientY);e.stopPropagation();e.preventDefault();placeEnd(1);A();return}
+if(e.button===0)placeEnd(1)},true);
+fill();commit();draw();props();panels();syncT();
 </script></body></html>
