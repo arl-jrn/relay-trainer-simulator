@@ -84,6 +84,16 @@ body.noF footer{height:0;padding-top:0;padding-bottom:0;border-top-width:0}
 #cmdi{flex:1;min-width:0;background:transparent;border:0;color:#fff;padding:4px 2px;font-size:14px;outline:0}
 #cmdr small{color:#8fa1ad;white-space:nowrap;font-size:11px}
 body.placing #sv{cursor:move}
+/* ---- right-click component menu ---- */
+#ctxm{display:none;position:fixed;z-index:30;min-width:210px;padding:4px;background:#1f2a31;border:1px solid #4a5b67;border-radius:6px;box-shadow:0 8px 24px #000a;color:#eef3f6;font-size:13px;outline:0;user-select:none}
+#ctxm .mi{display:flex;align-items:center;gap:10px;padding:6px 10px;border-radius:4px;cursor:default}
+#ctxm .mi:hover,#ctxm .mi.on{background:#33424d}
+#ctxm .mi.dis{color:#6f7f8a}#ctxm .mi.dis:hover,#ctxm .mi.dis.on{background:transparent}
+#ctxm .ic{width:16px;height:16px;flex:none;display:inline-flex}#ctxm .ic svg{position:static;width:16px;height:16px;stroke:currentColor;fill:none;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+#ctxm .lb{flex:1}#ctxm kbd{font:inherit;font-size:11px;color:#9fb0bb;margin-left:18px}
+#ctxm .sp{height:1px;background:#3a4953;margin:4px 6px}
+#rnb{display:none;position:fixed;z-index:31;background:#1f2a31;border:1px solid var(--ac);border-radius:6px;padding:6px 8px;box-shadow:0 8px 24px #000a;color:#eef3f6;font-size:12px}
+#rnb input{width:170px;margin-left:6px}
 </style></head><body>
 <header><div id=brand>RELAY TRAINER SIMULATOR</div>
 <button id=bR>Start simulation</button><button id=bP>Pause simulation</button><button id=bX>Reset simulation</button>
@@ -93,6 +103,7 @@ body.placing #sv{cursor:move}
 <main><aside id=L><div class=ph><h3>Components</h3><button data-close=noL aria-label="Collapse components panel" title="Collapse panel">‹</button></div><div id=tbx></div><h3>Activity library</h3><select id=as style="width:100%;margin-bottom:4px"></select><button id=bA>Load activity</button><div id=ai class=mu></div></aside>
 <section id=bw><svg id=sv></svg><div id=wt><button class=nofs id=tnoL data-close=noL aria-pressed=true title="Show or hide the Components panel">◧ Components</button><button class=nofs id=tnoR data-close=noR aria-pressed=true title="Show or hide the Properties panel">◨ Properties</button><button class=nofs id=tnoF data-close=noF aria-pressed=true title="Show or hide the monitoring panel">▭ Monitor</button><button id=bF title="Fit all components in view">Fit all</button></div><div id=cmd role=dialog aria-label="Component command"><div id=cmdl role=listbox></div><div id=cmdr><label for=cmdi>Component:</label><input id=cmdi type=text autocomplete=off autocapitalize=off spellcheck=false maxlength=40 placeholder="type a component name" aria-label="Component command"><small>↑↓ Enter Esc</small></div></div></section><div id=pin></div><aside id=RW><div class=ph><h3>Properties</h3><button data-close=noR aria-label="Collapse properties panel" title="Collapse panel">›</button></div><div id=R></div></aside></main>
 <footer><div class=fh><span>Monitoring</span><button data-close=noF aria-label="Collapse monitoring panel" title="Collapse panel">⌄</button></div><div id=fg><div><h4>Power supplies</h4><div id=f1></div></div><div><h4>Relay coils and contacts</h4><div id=f2></div></div><div><h4>Indicators and loads</h4><div id=f3></div></div><div><h4>Pushbuttons and switches</h4><div id=f4></div></div><div><h4>Continuity, warnings</h4><div id=f5></div></div></div></footer>
+<div id=ctxm role=menu tabindex=-1 aria-label="Component menu"></div><div id=rnb><label>Rename<input id=rni maxlength=24 autocomplete=off spellcheck=false aria-label="Component name"></label></div>
 <script>
 const $=q=>document.querySelector(q),sv=$('#sv');
 const D={psu:{n:'DC SUPPLY',g:[['+','-']],p:{V:12,on:1}},pb:{n:'PUSHBUTTON',g:[['NC1','NC2'],['NO1','NO2']],p:{col:'green',mode:'momentary'}},
@@ -191,7 +202,7 @@ if(t=='spst'||t=='spdt'||t=='dpdt')return`<g data-act="sw" style="cursor:pointer
 if(t=='fuse'||t=='cb')return`<g data-act="reset" style="cursor:pointer"><rect x="${x-26}" y="20" width="52" height="14" rx="${t=='fuse'?7:2}" fill="${s.blown?'#f3b5b5':'#fff'}" stroke="#333"/>${s.blown?'':`<line x1="${x-20}" y1="27" x2="${x+20}" y2="27" stroke="#333" stroke-width="2"/>`}<text x="${x}" y="44" class="lb">${p.A}A</text></g>`;
 return''}
 function draw(){let o=`<defs><pattern id="gp" width="20" height="20" patternUnits="userSpaceOnUse" patternTransform="translate(${Z.x},${Z.y}) scale(${Z.k})"><circle cx="10" cy="10" r="1.2" fill="#8996a0"/></pattern></defs><rect width="100%" height="100%" fill="#c9d3d8"/><rect width="100%" height="100%" fill="url(#gp)"/><g transform="translate(${Z.x},${Z.y}) scale(${Z.k})">`,tm='',hl=selW?netOf(selW):null;
-S.c.forEach(c=>{const g=gd(c),j=c.t=='jn';o+=`<g transform="translate(${c.x},${c.y})" data-c="${c.id}" class="${c.id==sel?'cs':''}">`+(j?`<circle class="body" cx="15" cy="15" r="13"/>`:`<rect class="body" width="${g.w}" height="${g.h}" rx="6"/><text x="${g.w/2}" y="11" class="t"${(c.nm?c.nm:PRE[c.t]+c.n+' '+D[c.t].n).length*5.6>g.w-8?` textLength="${g.w-8}" lengthAdjust="spacingAndGlyphs"`:''}>${c.nm?nm(c):nm(c)+' '+D[c.t].n}</text>${vis(c,g.w)}`);
+S.c.forEach(c=>{const g=gd(c),j=c.t=='jn';o+=`<g transform="translate(${c.x},${c.y})" data-c="${c.id}" class="${c.id==sel||c.id==ctxId?'cs':''}">`+(j?`<circle class="body" cx="15" cy="15" r="13"/>`:`<rect class="body" width="${g.w}" height="${g.h}" rx="6"/><text x="${g.w/2}" y="11" class="t"${(c.nm?c.nm:PRE[c.t]+c.n+' '+D[c.t].n).length*5.6>g.w-8?` textLength="${g.w-8}" lengthAdjust="spacingAndGlyphs"`:''}>${c.nm?nm(c):nm(c)+' '+D[c.t].n}</text>${vis(c,g.w)}`);
 for(const n in g.tp){const q=g.tp[n],k=c.id+'.'+n;if(!j&&!g.nolb)o+=`<text x="${q.x}" y="${q.y+18}" class="lb">${n}</text>`;tm+=(hl&&hl.t.has(k)?`<circle class="nr" cx="${c.x+q.x}" cy="${c.y+q.y}" r="13"/>`:'')+`<circle class="term${wf==k?' act':hv==k?' hov':''}${hl&&hl.t.has(k)?' net':''}" cx="${c.x+q.x}" cy="${c.y+q.y}" r="${j?6:7}" data-t="${k}"/>`}o+='</g>'});
 if(hl)S.w.forEach(w=>{if(hl.w.has(w.id)){const a=P(w.a),b=P(w.b);if(a&&b)o+=`<path class="wh" d="${cv(a,b)}"/>`}});
 S.w.slice().sort((p,q)=>(hl&&hl.w.has(p.id)?1:0)-(hl&&hl.w.has(q.id)?1:0)).forEach(w=>{const a=P(w.a),b=P(w.b);if(a&&b){const d=cv(a,b);o+=`<path class="wo${hl&&hl.w.has(w.id)?' hl':''}" d="${d}"/><path class="wire${hl&&hl.w.has(w.id)?' hl':''}${w.id==selW?' sel':''}" stroke="${w.col}" d="${d}" data-w="${w.id}"/><path class="wi" d="${d}" data-w="${w.id}"/>`;if(showWN&&w.lb){const mx=(a.x+b.x)/2,my=(a.y+b.y)/2+.75*(Math.min(70,Math.hypot(a.x-b.x,a.y-b.y)/3)+12),L=esc(w.lb),tw=L.length*6.5+10;o+=`<g data-w="${w.id}" style="cursor:pointer"><rect x="${mx-tw/2}" y="${my-8}" width="${tw}" height="16" rx="3" fill="#fff" fill-opacity=".92" stroke="${w.col}" stroke-width="1.5"/><text x="${mx}" y="${my+4}" text-anchor="middle" style="font:700 10px system-ui,sans-serif" fill="#111">${L}</text></g>`}}});
@@ -394,5 +405,50 @@ addEventListener('pointerdown',e=>{const t=e.target,inC=t.closest&&t.closest('#c
 const c=cm(plc.id);if(!c){plc=null;BD().remove('placing');return}
 if(e.button===0&&t.closest&&t.closest('#sv')){cmdMoveTo(c,e.clientX,e.clientY);e.stopPropagation();e.preventDefault();placeEnd(1);A();return}
 if(e.button===0)placeEnd(1)},true);
+/* ---------- right-click component menu: Rename, Copy, Paste, Delete, Duplicate ---------- */
+let ctxId=null,rnId=null;const ctxM=$('#ctxm'),rnB=$('#rnb'),rnI=$('#rni');
+const SV=d=>`<svg viewBox="0 0 16 16">${d}</svg>`;
+const CTXIC={ren:SV('<path d="M2 14h3l8-8-3-3-8 8z"/><path d="M9 4l3 3"/>'),cpy:SV('<rect x="5" y="5" width="9" height="9" rx="1"/><path d="M11 5V3H3v8h2"/>'),pst:SV('<rect x="3" y="3" width="10" height="11" rx="1"/><rect x="6" y="1.5" width="4" height="3" rx=".6"/>'),del:SV('<path d="M3 4h10M6 4V2h4v2M4.5 4l.7 10h5.6l.7-10M7 7v5M9 7v5"/>'),dup:SV('<rect x="2" y="2" width="8" height="8" rx="1"/><rect x="6" y="6" width="8" height="8" rx="1"/>')};
+const CTXI=[['ren','Rename','F2'],['cpy','Copy','Ctrl+C'],['pst','Paste','Ctrl+V'],0,['del','Delete','Del'],['dup','Duplicate','Ctrl+D']];
+/* a menu or box is shown at the pointer, flipped to the other side of it when it would run off the screen */
+function placeBox(el,x,y){el.style.left=el.style.top='0px';el.style.display='block';const w=el.offsetWidth,h=el.offsetHeight;
+el.style.left=Math.max(4,x+w>innerWidth-4?x-w:x)+'px';el.style.top=Math.max(4,y+h>innerHeight-4?y-h:y)+'px'}
+function ctxShow(x,y,id){ctxClose();ctxId=id;pinHide();
+ctxM.innerHTML=CTXI.map(i=>i?`<div class="mi${i[0]=='pst'&&!clip?' dis':''}" role=menuitem data-a="${i[0]}"${i[0]=='pst'&&!clip?' aria-disabled=true':''}><span class=ic>${CTXIC[i[0]]}</span><span class=lb>${i[1]}</span><kbd>${i[2]}</kbd></div>`:'<div class=sp role=separator></div>').join('');
+placeBox(ctxM,x,y);ctxM.focus({preventScroll:true});draw()}
+function ctxClose(){if(ctxM.style.display!='block')return;ctxM.style.display='none';ctxId=null;draw()}
+function ctxAct(a,x,y){const id=ctxId,c=cm(id);ctxClose();if(!c)return;sel=id;selW=null;
+if(a=='ren')rnOpen(id,x,y);
+else if(a=='cpy'){clip=cpy(c,0);draw();props()}
+else if(a=='pst'){if(clip)paste()}
+else if(a=='del')delSel();
+else if(a=='dup')clipKey('d')}
+let ctxP={x:0,y:0};
+ctxM.onclick=e=>{const d=e.target.closest&&e.target.closest('.mi');if(d&&!d.classList.contains('dis'))ctxAct(d.dataset.a,ctxP.x,ctxP.y)};
+ctxM.onmouseover=e=>{const d=e.target.closest&&e.target.closest('.mi');ctxM.querySelectorAll('.mi.on').forEach(x=>x.classList.remove('on'));if(d)d.classList.add('on')};
+ctxM.oncontextmenu=e=>e.preventDefault();
+ctxM.addEventListener('keydown',e=>{const it=[...ctxM.querySelectorAll('.mi:not(.dis)')],on=ctxM.querySelector('.mi.on'),n=it.indexOf(on);
+const go=j=>{ctxM.querySelectorAll('.mi.on').forEach(x=>x.classList.remove('on'));if(it.length)it[(j+it.length)%it.length].classList.add('on')};
+if(e.key=='ArrowDown'){e.preventDefault();e.stopPropagation();go(n+1)}
+else if(e.key=='ArrowUp'){e.preventDefault();e.stopPropagation();go(n<0?-1:n-1)}
+else if(e.key=='Enter'||e.key==' '){e.preventDefault();e.stopPropagation();if(on)ctxAct(on.dataset.a,ctxP.x,ctxP.y)}
+else if(e.key=='Escape'){e.preventDefault();e.stopPropagation();ctxClose()}
+else if(e.key=='Tab')e.preventDefault();
+else{e.stopPropagation();ctxClose()}});
+sv.addEventListener('contextmenu',e=>{const C=e.target.closest&&e.target.closest('[data-c]');if(!C){ctxClose();return}
+e.preventDefault();if(pan||held)return;if(drag){if(drag.moved)return;drag=null}if(plc)placeEnd(1);
+const id=+C.dataset.c;if(!cm(id))return;ctxP={x:e.clientX,y:e.clientY};ctxShow(e.clientX,e.clientY,id)});
+addEventListener('pointerdown',e=>{const t=e.target;if(ctxM.style.display=='block'&&!(t.closest&&t.closest('#ctxm')))ctxClose()},true);
+addEventListener('wheel',()=>ctxClose(),true);addEventListener('resize',ctxClose);addEventListener('blur',ctxClose);
+/* inline rename box */
+function rnOpen(id,x,y){const c=cm(id);if(!c)return;rnId=id;rnI.value=c.nm||'';rnI.placeholder=PRE[c.t]+c.n;placeBox(rnB,x,y);rnI.focus();rnI.select()}
+function rnDone(ok){if(rnId==null)return;const c=cm(rnId);rnId=null;rnB.style.display='none';
+if(ok&&c){const v=rnI.value.trim().slice(0,24);if(v!==(c.nm||'')){c.nm=v;commit();draw();props();panels()}}}
+rnI.addEventListener('keydown',e=>{if(e.isComposing)return;if(e.key=='Enter'){e.preventDefault();rnDone(1)}else if(e.key=='Escape'){e.preventDefault();e.stopPropagation();rnDone(0)}});
+rnI.addEventListener('blur',()=>rnDone(1));
+/* F2 renames the selected component */
+addEventListener('keydown',e=>{if(e.key!='F2'||e.ctrlKey||e.altKey||e.metaKey||e.isComposing)return;const tg=e.target.tagName||'';
+if(/INPUT|TEXTAREA|SELECT/.test(tg)||CMD.o)return;const c=cm(sel);if(!c)return;e.preventDefault();ctxClose();
+const r=sv.getBoundingClientRect();rnOpen(c.id,r.left+Z.x+c.x*Z.k,r.top+Z.y+c.y*Z.k)});
 fill();commit();draw();props();panels();syncT();
 </script></body></html>
